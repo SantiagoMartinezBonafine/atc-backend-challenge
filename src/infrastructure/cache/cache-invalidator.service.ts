@@ -42,9 +42,13 @@ export class CacheInvalidator implements AvailabilityCacheInvalidator {
       return;
     }
 
-    const places = await this.cache.indexMembers(CacheKeys.idxClubPlaces(clubId));
+    const places = await this.cache.indexMembers(
+      CacheKeys.idxClubPlaces(clubId),
+    );
     if (places.length > 0) {
-      await this.cache.expire(places.map((placeId) => CacheKeys.clubs(placeId)));
+      await this.cache.expire(
+        places.map((placeId) => CacheKeys.clubs(placeId)),
+      );
       this.invalidatedKeys += places.length;
       for (const placeId of places) {
         this.bus.publish({ kind: 'clubs-list', placeId });
@@ -53,7 +57,9 @@ export class CacheInvalidator implements AvailabilityCacheInvalidator {
 
     if (!fields.includes('openhours' as ClubUpdatableField)) {
       this.logger.log(
-        `club ${clubId}: cambio estatico (${fields.join(',')}), disponibilidad intacta`,
+        `club ${clubId}: cambio estatico (${fields.join(
+          ',',
+        )}), disponibilidad intacta`,
       );
       return;
     }
@@ -82,7 +88,9 @@ export class CacheInvalidator implements AvailabilityCacheInvalidator {
     this.invalidatedKeys++;
     this.bus.publish({ kind: 'courts', clubId });
     this.logger.log(
-      `cancha ${courtId} del club ${clubId}: cambio estatico (${fields.join(',')})`,
+      `cancha ${courtId} del club ${clubId}: cambio estatico (${fields.join(
+        ',',
+      )})`,
     );
   }
 

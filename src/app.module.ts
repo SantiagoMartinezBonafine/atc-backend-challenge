@@ -91,7 +91,12 @@ import { SlidingWindowRateLimiter } from './infrastructure/resilience/sliding-wi
 
     {
       provide: ResilientAlquilaTuCanchaClient,
-      inject: [HTTPAlquilaTuCanchaClient, RATE_LIMITER, CircuitBreaker, APP_CONFIG],
+      inject: [
+        HTTPAlquilaTuCanchaClient,
+        RATE_LIMITER,
+        CircuitBreaker,
+        APP_CONFIG,
+      ],
       useFactory: (
         http: HTTPAlquilaTuCanchaClient,
         limiter: RateLimiter,
@@ -118,8 +123,7 @@ import { SlidingWindowRateLimiter } from './infrastructure/resilience/sliding-wi
         slots: SoaSlotStore,
         config: AppConfig,
         bus: InvalidationBus,
-      ) =>
-        new CachedAlquilaTuCanchaClient(upstream, cache, slots, config, bus),
+      ) => new CachedAlquilaTuCanchaClient(upstream, cache, slots, config, bus),
     },
 
     {

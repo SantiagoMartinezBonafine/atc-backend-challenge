@@ -41,7 +41,8 @@ describe('CircuitBreaker', () => {
     const boom = async () => {
       throw new Error('x');
     };
-    for (let i = 0; i < 3; i++) await breaker.execute(boom).catch(() => undefined);
+    for (let i = 0; i < 3; i++)
+      await breaker.execute(boom).catch(() => undefined);
 
     const upstream = jest.fn();
     await expect(breaker.execute(upstream)).rejects.toBeInstanceOf(
@@ -68,7 +69,8 @@ describe('CircuitBreaker', () => {
     const boom = async () => {
       throw new Error('x');
     };
-    for (let i = 0; i < 3; i++) await breaker.execute(boom).catch(() => undefined);
+    for (let i = 0; i < 3; i++)
+      await breaker.execute(boom).catch(() => undefined);
 
     now += 1000;
     expect(breaker.currentState).toBe('half-open');
@@ -85,12 +87,15 @@ describe('CircuitBreaker', () => {
       throw { response: { status: 404 } };
     };
     const esFalloDeUpstream = (e: unknown) => {
-      const status = (e as { response?: { status?: number } })?.response?.status;
+      const status = (e as { response?: { status?: number } })?.response
+        ?.status;
       return status === undefined || status === 429 || status >= 500;
     };
 
     for (let i = 0; i < 10; i++) {
-      await breaker.execute(noEncontrado, esFalloDeUpstream).catch(() => undefined);
+      await breaker
+        .execute(noEncontrado, esFalloDeUpstream)
+        .catch(() => undefined);
     }
 
     expect(breaker.currentState).toBe('closed');
@@ -101,7 +106,8 @@ describe('CircuitBreaker', () => {
     const boom = async () => {
       throw new Error('x');
     };
-    for (let i = 0; i < 3; i++) await breaker.execute(boom).catch(() => undefined);
+    for (let i = 0; i < 3; i++)
+      await breaker.execute(boom).catch(() => undefined);
     now += 1000;
 
     await breaker.execute(boom).catch(() => undefined);

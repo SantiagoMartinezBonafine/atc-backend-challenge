@@ -106,7 +106,10 @@ export class SlidingWindowRateLimiter implements RateLimiter {
     this.evict();
     let delay = 5;
     if (this.count > 0) {
-      delay = Math.max(5, this.timestamps[this.head] + this.windowMs - this.now() + 1);
+      delay = Math.max(
+        5,
+        this.timestamps[this.head] + this.windowMs - this.now() + 1,
+      );
     }
     this.drainTimer = setTimeout(() => {
       this.drainTimer = null;
@@ -118,7 +121,10 @@ export class SlidingWindowRateLimiter implements RateLimiter {
 
   private drain(): void {
     this.evict();
-    while (this.queueHead < this.waiters.length && this.count < this.effectiveLimit) {
+    while (
+      this.queueHead < this.waiters.length &&
+      this.count < this.effectiveLimit
+    ) {
       const waiter = this.waiters[this.queueHead];
       this.waiters[this.queueHead] = null;
       this.queueHead++;

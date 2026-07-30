@@ -32,7 +32,10 @@ export class CacheWarmer implements OnApplicationBootstrap, OnModuleDestroy {
       return;
     }
     void this.tick();
-    this.timer = setInterval(() => void this.tick(), this.config.warmup.intervalMs);
+    this.timer = setInterval(
+      () => void this.tick(),
+      this.config.warmup.intervalMs,
+    );
     if (typeof this.timer.unref === 'function') this.timer.unref();
   }
 

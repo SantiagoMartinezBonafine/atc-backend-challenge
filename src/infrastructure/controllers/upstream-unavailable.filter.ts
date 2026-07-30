@@ -24,11 +24,14 @@ export class UpstreamUnavailableFilter implements ExceptionFilter {
     this.logger.error(
       `Sin datos que servir: ${(exception as Error)?.message ?? exception}`,
     );
-    void reply.status(HttpStatus.SERVICE_UNAVAILABLE).header('Retry-After', '5').send({
-      statusCode: HttpStatus.SERVICE_UNAVAILABLE,
-      error: 'Service Unavailable',
-      message:
-        'La fuente de disponibilidad no responde y no hay datos cacheados para esta zona.',
-    });
+    void reply
+      .status(HttpStatus.SERVICE_UNAVAILABLE)
+      .header('Retry-After', '5')
+      .send({
+        statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+        error: 'Service Unavailable',
+        message:
+          'La fuente de disponibilidad no responde y no hay datos cacheados para esta zona.',
+      });
   }
 }

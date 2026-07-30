@@ -4,7 +4,8 @@ import { Slot } from '../../domain/model/slot';
 import { AlquilaTuCanchaClient } from '../../domain/ports/aquila-tu-cancha.client';
 import type { RequestPriority } from '../resilience/rate-limiter';
 
-export interface PrioritizedAlquilaTuCanchaClient extends AlquilaTuCanchaClient {
+export interface PrioritizedAlquilaTuCanchaClient
+  extends AlquilaTuCanchaClient {
   getClubs(placeId: string, priority?: RequestPriority): Promise<Club[]>;
   getCourts(clubId: number, priority?: RequestPriority): Promise<Court[]>;
   getAvailableSlots(

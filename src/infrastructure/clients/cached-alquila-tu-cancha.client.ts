@@ -61,7 +61,11 @@ export class CachedAlquilaTuCanchaClient
       this.populateClubsL1(key, l2.value, l2.storedAt);
       if (!l2.isStale) return l2.value;
       if (l2.mustRevalidate) {
-        return this.revalidarAcotado(key, () => this.fetchClubs(placeId), l2.value);
+        return this.revalidarAcotado(
+          key,
+          () => this.fetchClubs(placeId),
+          l2.value,
+        );
       }
       this.staleServed.count++;
       this.refreshInBackground(key, () => this.fetchClubs(placeId));
@@ -142,7 +146,11 @@ export class CachedAlquilaTuCanchaClient
       this.populateCourtsL1(key, l2.value, l2.storedAt);
       if (!l2.isStale) return l2.value;
       if (l2.mustRevalidate) {
-        return this.revalidarAcotado(key, () => this.fetchCourts(clubId), l2.value);
+        return this.revalidarAcotado(
+          key,
+          () => this.fetchCourts(clubId),
+          l2.value,
+        );
       }
       this.staleServed.count++;
       this.refreshInBackground(key, () => this.fetchCourts(clubId));
@@ -181,7 +189,11 @@ export class CachedAlquilaTuCanchaClient
     return courts;
   }
 
-  private populateCourtsL1(key: string, courts: Court[], storedAt?: number): void {
+  private populateCourtsL1(
+    key: string,
+    courts: Court[],
+    storedAt?: number,
+  ): void {
     if (!this.config.l1.enabled) return;
     const [soft, hard] = this.remainingTtl(storedAt);
     this.courtsL1.set(key, courts, soft, hard);
@@ -327,9 +339,7 @@ export class CachedAlquilaTuCanchaClient
     valorViejo: T,
   ): Promise<T> {
     const limite = this.config.ttl.revalidateTimeoutMs;
-    const enVuelo = this.singleFlight
-      .run(key, fetch)
-      .catch(() => valorViejo);
+    const enVuelo = this.singleFlight.run(key, fetch).catch(() => valorViejo);
     let temporizador: ReturnType<typeof setTimeout> | undefined;
     const porTiempo = new Promise<T>((resolve) => {
       temporizador = setTimeout(() => resolve(valorViejo), limite);
@@ -342,7 +352,10 @@ export class CachedAlquilaTuCanchaClient
     }
   }
 
-  private refreshInBackground(key: string, fetch: () => Promise<unknown>): void {
+  private refreshInBackground(
+    key: string,
+    fetch: () => Promise<unknown>,
+  ): void {
     void this.singleFlight
       .run(key, fetch)
       .catch((error: Error) =>

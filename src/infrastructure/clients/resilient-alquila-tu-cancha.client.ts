@@ -45,7 +45,8 @@ export class ResilientAlquilaTuCanchaClient implements AlquilaTuCanchaClient {
         );
       } catch (error) {
         lastError = error;
-        if (!this.isRetryable(error) || attempt === this.maxRetries) throw error;
+        if (!this.isRetryable(error) || attempt === this.maxRetries)
+          throw error;
         await this.sleep(this.backoffMs(attempt));
       }
     }
@@ -81,11 +82,17 @@ export class ResilientAlquilaTuCanchaClient implements AlquilaTuCanchaClient {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  getClubs(placeId: string, priority: RequestPriority = 'user'): Promise<Club[]> {
+  getClubs(
+    placeId: string,
+    priority: RequestPriority = 'user',
+  ): Promise<Club[]> {
     return this.guard(() => this.inner.getClubs(placeId), priority);
   }
 
-  getCourts(clubId: number, priority: RequestPriority = 'user'): Promise<Court[]> {
+  getCourts(
+    clubId: number,
+    priority: RequestPriority = 'user',
+  ): Promise<Court[]> {
     return this.guard(() => this.inner.getCourts(clubId), priority);
   }
 

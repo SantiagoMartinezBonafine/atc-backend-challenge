@@ -41,19 +41,22 @@ Given(
   },
 );
 
-Given('que cada club tiene {int} canchas', function (this: AtcWorld, n: number) {
-  for (const clubes of this.api.clubesPorZona.values()) {
-    for (const club of clubes) {
-      this.api.canchasPorClub.set(
-        club.id,
-        Array.from({ length: n }, (_, i) => ({
-          id: i + 1,
-          name: `Cancha ${i + 1}`,
-        })),
-      );
+Given(
+  'que cada club tiene {int} canchas',
+  function (this: AtcWorld, n: number) {
+    for (const clubes of this.api.clubesPorZona.values()) {
+      for (const club of clubes) {
+        this.api.canchasPorClub.set(
+          club.id,
+          Array.from({ length: n }, (_, i) => ({
+            id: i + 1,
+            name: `Cancha ${i + 1}`,
+          })),
+        );
+      }
     }
-  }
-});
+  },
+);
 
 Given(
   'que cada cancha tiene {int} turnos disponibles',
@@ -106,9 +109,12 @@ Given(
   },
 );
 
-Given('que quedan {int} tokens disponibles', function (this: AtcWorld, n: number) {
-  while (this.limiter.availableTokens > n) this.limiter.tryAcquire('user');
-});
+Given(
+  'que quedan {int} tokens disponibles',
+  function (this: AtcWorld, n: number) {
+    while (this.limiter.availableTokens > n) this.limiter.tryAcquire('user');
+  },
+);
 
 When(
   'busco disponibilidad en la zona {string} para el {string}',
@@ -147,7 +153,9 @@ When(
     }
     const busquedas = Array.from({ length: n }, (_, i) =>
       this.handler
-        .execute(new GetAvailabilityQuery(`zona-carga-${i}`, fecha('2022-08-25')))
+        .execute(
+          new GetAvailabilityQuery(`zona-carga-${i}`, fecha('2022-08-25')),
+        )
         .catch(() => []),
     );
     await new Promise((r) => setTimeout(r, 200));
@@ -157,7 +165,12 @@ When(
 
 When(
   'llega el evento {string} para el club {int} cancha {int}',
-  async function (this: AtcWorld, tipo: string, clubId: number, courtId: number) {
+  async function (
+    this: AtcWorld,
+    tipo: string,
+    clubId: number,
+    courtId: number,
+  ) {
     const slot = turnos(1)[0];
     if (tipo === 'booking_created') {
       new SlotBookedHandler(this.invalidador).handle(
@@ -174,7 +187,12 @@ When(
 
 When(
   'llega el evento {string} para el club {int} con los campos {string}',
-  async function (this: AtcWorld, _tipo: string, clubId: number, campos: string) {
+  async function (
+    this: AtcWorld,
+    _tipo: string,
+    clubId: number,
+    campos: string,
+  ) {
     const fields = campos ? campos.split(',') : [];
     new ClubUpdatedHandler(this.invalidador).handle(
       new ClubUpdatedEvent(clubId, fields as never[]),
@@ -200,19 +218,21 @@ When(
   },
 );
 
-When('intento buscar disponibilidad {int} veces', async function (
-  this: AtcWorld,
-  n: number,
-) {
-  for (let i = 0; i < n; i++) {
-    await this.handler
-      .execute(new GetAvailabilityQuery('zona-1', fecha('2022-08-25')))
-      .catch(() => undefined);
-  }
-});
+When(
+  'intento buscar disponibilidad {int} veces',
+  async function (this: AtcWorld, n: number) {
+    for (let i = 0; i < n; i++) {
+      await this.handler
+        .execute(new GetAvailabilityQuery('zona-1', fecha('2022-08-25')))
+        .catch(() => undefined);
+    }
+  },
+);
 
 When('el warm-up intenta refrescar la caché', function (this: AtcWorld) {
-  this.error = this.limiter.tryAcquire('background') ? null : new Error('sin presupuesto');
+  this.error = this.limiter.tryAcquire('background')
+    ? null
+    : new Error('sin presupuesto');
 });
 
 Then('recibo {int} clubes', function (this: AtcWorld, n: number) {
@@ -236,13 +256,19 @@ Then(
   },
 );
 
-Then('la API de ATC recibió {int} llamadas', function (this: AtcWorld, n: number) {
-  assert.strictEqual(this.api.total(), n);
-});
+Then(
+  'la API de ATC recibió {int} llamadas',
+  function (this: AtcWorld, n: number) {
+    assert.strictEqual(this.api.total(), n);
+  },
+);
 
-Then('la API de ATC recibió {int} llamada', function (this: AtcWorld, n: number) {
-  assert.strictEqual(this.api.total(), n);
-});
+Then(
+  'la API de ATC recibió {int} llamada',
+  function (this: AtcWorld, n: number) {
+    assert.strictEqual(this.api.total(), n);
+  },
+);
 
 Then(
   'la API de ATC recibió {int} llamadas nuevas',
@@ -251,9 +277,12 @@ Then(
   },
 );
 
-Then('la API de ATC no recibió ninguna llamada nueva', function (this: AtcWorld) {
-  assert.strictEqual(this.api.total() - this.llamadasAlEmpezar, 0);
-});
+Then(
+  'la API de ATC no recibió ninguna llamada nueva',
+  function (this: AtcWorld) {
+    assert.strictEqual(this.api.total() - this.llamadasAlEmpezar, 0);
+  },
+);
 
 Then(
   'la API de ATC recibió como máximo {int} llamadas',
@@ -270,11 +299,15 @@ Then('la API de ATC dejó de recibir llamadas', function (this: AtcWorld) {
   assert.ok(antes > 0, 'se esperaba al menos un intento antes de abrir');
 });
 
-Then('las {int} respuestas son idénticas', function (this: AtcWorld, n: number) {
-  assert.strictEqual(this.resultados.length, n);
-  const referencia = JSON.stringify(this.resultados[0]);
-  for (const r of this.resultados) assert.strictEqual(JSON.stringify(r), referencia);
-});
+Then(
+  'las {int} respuestas son idénticas',
+  function (this: AtcWorld, n: number) {
+    assert.strictEqual(this.resultados.length, n);
+    const referencia = JSON.stringify(this.resultados[0]);
+    for (const r of this.resultados)
+      assert.strictEqual(JSON.stringify(r), referencia);
+  },
+);
 
 Then('la búsqueda falla', function (this: AtcWorld) {
   assert.ok(this.error, 'se esperaba un error y la búsqueda respondió');
@@ -301,7 +334,9 @@ Then(
   'la disponibilidad cacheada del club {int} cancha {int} quedó invalidada para todas las fechas',
   async function (this: AtcWorld, clubId: number, courtId: number) {
     for (const dia of FECHAS) {
-      const entrada = await this.cache.get(CacheKeys.slots(clubId, courtId, dia));
+      const entrada = await this.cache.get(
+        CacheKeys.slots(clubId, courtId, dia),
+      );
       assert.ok(entrada, `se perdió el valor de ${dia}`);
       assert.strictEqual(entrada.isStale, true, `${dia} sigue marcada fresca`);
     }
@@ -351,6 +386,9 @@ Then('el refresco de fondo se descarta', function (this: AtcWorld) {
   assert.ok(this.error, 'el tráfico de fondo no debió obtener presupuesto');
 });
 
-Then('una búsqueda de usuario sí obtiene presupuesto', function (this: AtcWorld) {
-  assert.strictEqual(this.limiter.tryAcquire('user'), true);
-});
+Then(
+  'una búsqueda de usuario sí obtiene presupuesto',
+  function (this: AtcWorld) {
+    assert.strictEqual(this.limiter.tryAcquire('user'), true);
+  },
+);

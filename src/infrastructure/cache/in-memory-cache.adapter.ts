@@ -1,9 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import {
-  CachePort,
-  CacheReadResult,
-} from '../../domain/ports/cache.port';
+import { CachePort, CacheReadResult } from '../../domain/ports/cache.port';
 
 interface Entry {
   value: unknown;

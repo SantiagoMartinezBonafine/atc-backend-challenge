@@ -89,7 +89,9 @@ export class GetAvailabilityHandler
         );
       } catch (error) {
         this.logger.debug(
-          `Lote de slots fallo para el club ${clubId}: ${(error as Error).message}`,
+          `Lote de slots fallo para el club ${clubId}: ${
+            (error as Error).message
+          }`,
         );
       }
     }

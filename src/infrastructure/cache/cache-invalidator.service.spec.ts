@@ -28,7 +28,12 @@ describe('CacheInvalidator', () => {
   const sembrar = async () => {
     await cache.set(CacheKeys.clubs('zona-a'), [{ id: 1 }], 1000, 100000);
     await cache.set(CacheKeys.clubs('zona-b'), [{ id: 1 }], 1000, 100000);
-    await cache.set(CacheKeys.courts(1), [{ id: 10 }, { id: 11 }], 1000, 100000);
+    await cache.set(
+      CacheKeys.courts(1),
+      [{ id: 10 }, { id: 11 }],
+      1000,
+      100000,
+    );
     for (const date of ['2022-08-25', '2022-08-26', '2022-08-27']) {
       await cache.set(CacheKeys.slots(1, 10, date), [], 1000, 100000);
       await cache.set(CacheKeys.slots(1, 11, date), [], 1000, 100000);
@@ -36,7 +41,11 @@ describe('CacheInvalidator', () => {
       await cache.indexAdd(CacheKeys.idxCourtDates(1, 11), [date], 100000);
     }
     await cache.indexAdd(CacheKeys.idxClubCourts(1), ['10', '11'], 100000);
-    await cache.indexAdd('atc:v1:idx:club-places:1', ['zona-a', 'zona-b'], 100000);
+    await cache.indexAdd(
+      'atc:v1:idx:club-places:1',
+      ['zona-a', 'zona-b'],
+      100000,
+    );
   };
 
   beforeEach(async () => {
@@ -60,9 +69,9 @@ describe('CacheInvalidator', () => {
     it('no toca las otras canchas del club', async () => {
       await invalidator.onBookingChanged(1, 10);
 
-      expect(await sigueFresca(cache, CacheKeys.slots(1, 11, '2022-08-25'))).toBe(
-        true,
-      );
+      expect(
+        await sigueFresca(cache, CacheKeys.slots(1, 11, '2022-08-25')),
+      ).toBe(true);
     });
 
     it('no toca la informacion estatica de clubes ni canchas', async () => {
@@ -99,9 +108,9 @@ describe('CacheInvalidator', () => {
     it('sin openhours NO toca la disponibilidad (solo la ficha del club)', async () => {
       await invalidator.onClubUpdated(1, ['logo_url', 'attributes']);
 
-      expect(await sigueFresca(cache, CacheKeys.slots(1, 10, '2022-08-25'))).toBe(
-        true,
-      );
+      expect(
+        await sigueFresca(cache, CacheKeys.slots(1, 10, '2022-08-25')),
+      ).toBe(true);
       expect(await estaStale(cache, CacheKeys.clubs('zona-a'))).toBe(true);
     });
 
@@ -130,9 +139,9 @@ describe('CacheInvalidator', () => {
     it('NO invalida la disponibilidad: el nombre no cambia los turnos libres', async () => {
       await invalidator.onCourtUpdated(1, 10, ['name', 'attributes']);
 
-      expect(await sigueFresca(cache, CacheKeys.slots(1, 10, '2022-08-25'))).toBe(
-        true,
-      );
+      expect(
+        await sigueFresca(cache, CacheKeys.slots(1, 10, '2022-08-25')),
+      ).toBe(true);
     });
 
     it('con fields vacio es no-op', async () => {

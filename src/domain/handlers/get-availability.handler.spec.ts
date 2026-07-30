@@ -59,7 +59,10 @@ describe('GetAvailabilityHandler', () => {
 
   beforeEach(() => {
     client = new FakeAlquilaTuCanchaClient();
-    handler = new GetAvailabilityHandler(client, { clubs: 8, courtsPerClub: 16 });
+    handler = new GetAvailabilityHandler(client, {
+      clubs: 8,
+      courtsPerClub: 16,
+    });
   });
 
   it('devuelve la disponibilidad', async () => {
@@ -75,7 +78,9 @@ describe('GetAvailabilityHandler', () => {
   });
 
   it('conserva todos los atributos del club y de la cancha', async () => {
-    client.clubs = { p: [{ id: 7, name: 'Club Uno', attributes: ['parking'] }] };
+    client.clubs = {
+      p: [{ id: 7, name: 'Club Uno', attributes: ['parking'] }],
+    };
     client.courts = { '7': [{ id: 3, name: 'Cancha 3', sports: [] }] };
     client.slots = { '7_3_2022-12-05': [] };
 
@@ -168,8 +173,8 @@ describe('GetAvailabilityHandler', () => {
     client.clubs = { p: [{ id: 1 }] };
     client.courts = { '1': [{ id: 10 }, { id: 11 }] };
     const conPrefetch = Object.assign(client, {
-      prefetchAvailableSlots: jest.fn(async () =>
-        new Map([[10, [{ price: 99 } as Slot]]]),
+      prefetchAvailableSlots: jest.fn(
+        async () => new Map([[10, [{ price: 99 } as Slot]]]),
       ),
     });
     const h = new GetAvailabilityHandler(conPrefetch, {
@@ -200,7 +205,9 @@ describe('GetAvailabilityHandler', () => {
     });
 
     await expect(
-      h.execute(new GetAvailabilityQuery('p', new Date('2022-12-05T00:00:00.000Z'))),
+      h.execute(
+        new GetAvailabilityQuery('p', new Date('2022-12-05T00:00:00.000Z')),
+      ),
     ).resolves.toEqual([{ id: 1, courts: [{ id: 10, available: [] }] }]);
   });
 });

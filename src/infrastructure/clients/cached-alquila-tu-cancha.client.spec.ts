@@ -195,7 +195,10 @@ describe('CachedAlquilaTuCanchaClient', () => {
     await client.getAvailableSlots(1, 10, FECHA);
 
     expect(await l2.indexMembers('atc:v1:idx:place-clubs:p')).toEqual(['1']);
-    expect(await l2.indexMembers('atc:v1:idx:club-courts:1')).toEqual(['10', '11']);
+    expect(await l2.indexMembers('atc:v1:idx:club-courts:1')).toEqual([
+      '10',
+      '11',
+    ]);
     expect(await l2.indexMembers('atc:v1:idx:court-dates:1:10')).toEqual([
       '2022-08-25',
     ]);

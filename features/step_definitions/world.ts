@@ -53,7 +53,9 @@ export class FakeAtcApi implements PrioritizedAlquilaTuCanchaClient {
     if (this.canchasQueFallan.has(`${clubId}:${courtId}`)) {
       throw new Error(`la cancha ${courtId} no responde`);
     }
-    return this.responder(this.turnosPorCancha.get(`${clubId}:${courtId}`) ?? []);
+    return this.responder(
+      this.turnosPorCancha.get(`${clubId}:${courtId}`) ?? [],
+    );
   }
 }
 
@@ -75,7 +77,9 @@ export class AtcWorld extends World {
   error: Error | null = null;
   llamadasAlEmpezar = 0;
 
-  construir(opciones: { capacity?: number; backgroundFloor?: number } = {}): void {
+  construir(
+    opciones: { capacity?: number; backgroundFloor?: number } = {},
+  ): void {
     const now = () => this.reloj;
     this.config.l1 = { ...this.config.l1, enabled: false };
     this.config.warmup = { ...this.config.warmup, enabled: false };
@@ -103,7 +107,10 @@ export class AtcWorld extends World {
       this.config,
       this.bus,
     );
-    this.handler = new GetAvailabilityHandler(this.cliente, this.config.concurrency);
+    this.handler = new GetAvailabilityHandler(
+      this.cliente,
+      this.config.concurrency,
+    );
     this.invalidador = new CacheInvalidator(this.cache, this.bus);
   }
 

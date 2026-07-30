@@ -35,8 +35,7 @@ export class InvalidationBus implements OnModuleDestroy {
         };
         if (parsed.from === this.instanceId) return;
         this.emitLocal(parsed.message);
-      } catch {
-      }
+      } catch {}
     });
   }
 
