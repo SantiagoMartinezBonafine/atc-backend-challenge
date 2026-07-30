@@ -1,0 +1,61 @@
+
+===================================================================
+ Benchmark ATC — implementacion original vs optimizada
+===================================================================
+Topologia: 10 clubes / 5 canchas por club / 24 turnos / 7 dias
+Latencias del mock: /clubs 3000 ms, /courts 1000 ms, /slots 500 ms; limite 60 req/min
+Escala temporal 1:50 (se comprime el tiempo; los numeros se reportan en tiempo real equivalente)
+
+--- ESCENARIO 1 y 2: un usuario, sin eventos ---
+(cache fria = primera busqueda; cache caliente = la misma busqueda repetida)
+
+  ORIGINAL (secuencial, sin cache)
+     cache fria    :   27.6 s   (31 llamadas al upstream)
+     cache caliente:   25.9 s   (30 llamadas al upstream)
+
+  OPTIMIZADA (L1 SoA + L2 + single-flight + rate limit)
+     cache fria    :    5.5 s   (31 llamadas al upstream)
+     cache caliente:     0 ms   (0 llamadas al upstream)
+
+--- ESCENARIO 3: carga sostenida — 300 busquedas/min durante 3 min (900 en total), 2 fechas consultadas, 1 evento cada 10 s ---
+
+  ORIGINAL (secuencial, sin cache)
+     latencia p50 / p95 / p99 : n/a (todas las busquedas fallaron)
+     respuestas utiles        : 0.0% (0 respuestas/min efectivas)
+     busquedas fallidas       : 900 / 900
+     llamadas al upstream     : 960
+     429 devueltos por el mock: 900
+     calidad de la respuesta  : 0 exactas, 0 desactualizadas, 0 incompletas (de 0)
+
+  OPTIMIZADA (L1 SoA + L2 + single-flight + rate limit)
+     latencia p50 / p95 / p99 : 0 ms / 100 ms / 1.1 s
+     respuestas utiles        : 100.0% (203 respuestas/min efectivas)
+     busquedas fallidas       : 0 / 900
+     llamadas al upstream     : 26  (+112 en el warm-up previo)
+     429 devueltos por el mock: 0
+     calidad de la respuesta  : 900 exactas, 0 desactualizadas, 0 incompletas (de 900)
+     hits L1 / L2 / upstream  : 27841 / 17 / 26   (stale servidos: 0)
+     single-flight            : 26 ejecutadas, 16 colapsadas
+
+=== Resumen del escenario de carga ===
+  p95 de latencia   : sin respuestas  ->  100 ms
+  respuestas utiles : 0%  ->  100%
+  llamadas upstream : 960  ->  26
+  429 recibidos     : 900  ->  0
+  busquedas fallidas: 900  ->  0
+
+
+=== Memoria residente del L1 de disponibilidad ===
+Topologia: 20 clubes x 8 canchas x 7 dias x 24 turnos
+Entradas: 1120   Turnos: 26880
+
+Array-of-Structures (Map<string, Slot[]>)      7.81 MB    304.8 B/turno
+Structure-of-Arrays (SoaSlotStore)             0.54 MB     21.0 B/turno
+
+Reduccion: 14.5x menos memoria residente
+Diccionario de strings internados: 126 entradas (en AoS habria 80640 strings)
+Round-trip identico: SI
+
+  13 verificaciones OK
+  Sin fallas.
+
