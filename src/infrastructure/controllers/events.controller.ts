@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { EventBus } from '@nestjs/cqrs';
 import { UseZodGuard } from 'nestjs-zod';
 import { z } from 'nestjs-zod/z';
@@ -43,11 +43,12 @@ export type ExternalEventDTO = z.infer<typeof ExternalEventSchema>;
 
 @Controller('events')
 export class EventsController {
-  constructor(private eventBus: EventBus) {}
+  constructor(private readonly eventBus: EventBus) {}
 
   @Post()
+  @HttpCode(202)
   @UseZodGuard('body', ExternalEventSchema)
-  async receiveEvent(@Body() externalEvent: ExternalEventDTO) {
+  receiveEvent(@Body() externalEvent: ExternalEventDTO): { accepted: true } {
     switch (externalEvent.type) {
       case 'booking_created':
         this.eventBus.publish(
@@ -82,5 +83,6 @@ export class EventsController {
         );
         break;
     }
+    return { accepted: true };
   }
 }

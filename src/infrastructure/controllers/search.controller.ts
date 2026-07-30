@@ -1,6 +1,5 @@
 import { Controller, Get, Query, UsePipes } from '@nestjs/common';
 import { QueryBus } from '@nestjs/cqrs';
-import * as moment from 'moment';
 import { createZodDto, ZodValidationPipe } from 'nestjs-zod';
 import { z } from 'nestjs-zod/z';
 
@@ -9,20 +8,24 @@ import {
   GetAvailabilityQuery,
 } from '../../domain/commands/get-availaiblity.query';
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
 const GetAvailabilitySchema = z.object({
-  placeId: z.string(),
+  placeId: z.string().min(1),
   date: z
     .string()
-    .regex(/\d{4}-\d{2}-\d{2}/)
-    .refine((date) => moment(date).isValid())
-    .transform((date) => moment(date).toDate()),
+    .regex(ISO_DATE, 'la fecha debe tener formato YYYY-MM-DD')
+    .refine((value) => !Number.isNaN(Date.parse(`${value}T00:00:00Z`)), {
+      message: 'fecha invalida',
+    })
+    .transform((value) => new Date(`${value}T00:00:00.000Z`)),
 });
 
 class GetAvailabilityDTO extends createZodDto(GetAvailabilitySchema) {}
 
 @Controller('search')
 export class SearchController {
-  constructor(private queryBus: QueryBus) {}
+  constructor(private readonly queryBus: QueryBus) {}
 
   @Get()
   @UsePipes(ZodValidationPipe)
