@@ -1,52 +1,28 @@
-###################
-# BUILD FOR LOCAL DEVELOPMENT
-###################
-
-FROM node:16.17-alpine As development
+FROM node:20-alpine AS development
 
 WORKDIR /usr/src/app
 
-COPY --chown=node:node package.json yarn.lock ./
+COPY package*.json ./
+RUN npm install
 
-RUN yarn
+COPY . .
+RUN npm run build
 
-COPY --chown=node:node . .
+FROM node:20-alpine AS production
 
-USER node
-
-###################
-# BUILD FOR PRODUCTION
-###################
-
-FROM node:16.7-alpine As build
+ARG NODE_ENV=production
+ENV NODE_ENV=${NODE_ENV}
 
 WORKDIR /usr/src/app
 
-COPY --chown=node:node package.json yarn.lock ./
+COPY package*.json ./
+RUN npm install --omit=dev
 
-# In order to run `yarn build` we need access to the Nest CLI.
-# The Nest CLI is a dev dependency,
-# In the previous development stage we ran `yarn` which installed all dependencies.
-# So we can copy over the node_modules directory from the development image into this build image.
-COPY --chown=node:node --from=development /usr/src/app/node_modules ./node_modules
+COPY --from=development /usr/src/app/dist ./dist
 
-COPY --chown=node:node . .
+# --max-semi-space-size sube el tamano de la nursery del GC: la solucion genera
+# muchos objetos de vida muy corta (los Slot materializados por respuesta) y una
+# nursery mas grande hace que mueran ahi en vez de promoverse al heap viejo.
+ENV NODE_OPTIONS="--max-semi-space-size=64"
 
-RUN yarn build
-
-ENV NODE_ENV production
-
-RUN yarn --production
-
-USER node
-
-###################
-# PRODUCTION
-###################
-
-FROM node:16.7-alpine As production
-
-COPY --chown=node:node --from=build /usr/src/app/node_modules ./node_modules
-COPY --chown=node:node --from=build /usr/src/app/dist ./dist
-
-CMD [ "node", "dist/main.js" ]
+CMD ["node", "dist/main"]

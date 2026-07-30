@@ -8,11 +8,26 @@ services:
       target: development
     volumes:
       - .:/usr/src/app
+      - /usr/src/app/node_modules
     command: npm run start:dev
     ports:
       - 3000:3000
+    depends_on:
+      redis:
+        condition: service_healthy
     environment:
       ATC_BASE_URL: http://mock:4000
+      REDIS_ENABLED: 'true'
+      REDIS_URL: redis://redis:6379
+      # Ventana deslizante igual a la del mock: 60 por minuto, se opera a 55.
+      RATE_LIMIT_LIMIT: '60'
+      RATE_LIMIT_WINDOW_MS: '60000'
+      RATE_LIMIT_HEADROOM: '5'
+      RATE_LIMIT_BACKGROUND_FLOOR: '10'
+      WARMUP_ENABLED: 'true'
+      WARMUP_PLACE_IDS: 'ChIJW9fXNZNTtpURV6VYAumGQOw,ChIJoYUAHyvmopUR4xJzVPBE_Lw'
+      NODE_OPTIONS: '--max-semi-space-size=64'
+
   mock:
     image: atc-challenge:dev
     command: node /usr/src/app/mock/server.js
@@ -24,3 +39,21 @@ services:
       EVENT_INTERVAL_SECONDS: 10
       REQUESTS_PER_MINUTE: 60
       EVENT_PUBLISHER_URL: http://api:3000/events
+
+  redis:
+    image: redis:7-alpine
+    # allkeys-lru: si la memoria se llena, Redis evicciona lo menos usado en vez
+    # de devolver error. Una cache llena debe degradar hit rate, no romper.
+    command: >
+      redis-server
+      --maxmemory 256mb
+      --maxmemory-policy allkeys-lru
+      --save ""
+      --appendonly no
+    ports:
+      - 6379:6379
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 2s
+      retries: 15
